@@ -9,14 +9,15 @@ The server uses the bundled [`esplib`](https://github.com/zsliwoski/skyrim-mcp-t
 - [Getting Started](Getting-Started) — requirements, installation, server startup, and configuration.
 - [Tool Reference](Tool-Reference) — tools grouped by the tasks they support.
 - [Workflows](Workflows) — practical authoring, editing, validation, and delivery sequences.
-- [Skills](Skills) — the 15 guides in `.github/skills/` that tell an AI assistant how to use the tools for each kind of task.
+- [Skills](Skills) — the 16 guides in `.github/skills/` that tell an AI assistant how to use the tools for each kind of task.
 
 ## Capabilities at a glance
 
 - **Explore game content:** search NPCs, quests, forms, cells, and placed references; inspect NPCs, dialogue, quest structure, records, books, and compiled Papyrus scripts.
 - **Author NPCs and quests:** build NPCs from drafts or in one call, add dialogue, create fetch/kill/plant/radiant quests, and add quest aliases or stage scripts.
+- **Create magic:** build enchantments, enchant weapons and armor, create Papyrus-driven magic effects, and make spells, tomes, scrolls, and complete spell families.
 - **Build and edit plugins:** create or clone records, place objects, create cells, change NPC faces, edit text and conditions, and modify Papyrus scripts.
-- **Maintain and deliver plugins:** create and restore snapshots, compare plugin revisions, validate and audit a plugin, install it to the game’s `Data` folder, or package it as a zip.
+- **Maintain and deliver plugins:** create and restore snapshots, compare plugin revisions, validate and audit a plugin, deploy it to the game’s `Data` folder or as a zip, or generate in-game console commands to test it.
 
 ## Important behavior
 

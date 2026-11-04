@@ -16,8 +16,10 @@ The MCP server exposes the tools below. Tool inputs are described in each tool�
 | `search_forms` | Find forms of a requested record type, such as races, voice types, factions, spells, outfits, or quest records. |
 | `search_cells` | Find interior or exterior cells by ID or name. |
 | `search_references` | Find placed references of a base form, optionally narrowed by worldspace, cell, or distance. |
-| `get_cell_contents` | List placed objects in a cell with their base forms and positions. |
-| `get_record` | Show a record’s subrecords, with raw bytes and light decoding, to help plan an edit. |
+| `get_cell_contents` | List placed objects in a cell with their base forms and positions. `x`, `y`, and `radius` keep only nearby references, nearest first. |
+| `find_free_spots` | Find free floor points near a position in a cell, on a grid, avoiding nearby objects. |
+| `get_record` | Show a record’s subrecords, with raw bytes and light decoding, to help plan an edit. `plugin` reads from a specific plugin file, and `full` returns the complete hex of long subrecords. Magic effects, spells, enchantments, books and charge fields also return a decoded `fields` dictionary. |
+| `diff_records` | Compare two records field by field, for example a custom magic effect against the vanilla effect it imitates. |
 | `read_book` | Read a book’s text and inspect its model, kind, and word count. |
 | `list_book_models` | List vanilla book models and representative book metadata. |
 | `list_texts` | Find inline names, dialogue, book text, and other text in a plugin’s own records. |
@@ -62,14 +64,35 @@ Quest-builder tools target an NPC in the plugin being authored. Quest creation t
 | Tool | What it does |
 |---|---|
 | `create_cell` | Create an interior cell from scratch or clone an existing interior, optionally copying eligible placed objects. |
-| `place_item` | Place a base object in an existing cell at specified coordinates. |
+| `place_item` | Place one reference to any base object (book, armor, misc item, static) in an existing cell. Enchanted weapons spawn with full charge unless `charge` is given. |
+| `place_items` | Place several items on free floor spots nearest a position; fails if the radius does not hold enough spots. |
 | `make_reference_persistent` | Add a persistent override for a placed reference, enabling quest alias or script access where required. |
 | `create_record` | Create a record of a specified type from ordered subrecords. |
 | `clone_record` | Clone one vanilla record into a target plugin with a new editor ID. |
 | `clone_records` | Clone multiple records in one call; reports per-item errors without stopping other items. |
-| `edit_record` | Edit a record in place or add an override to a target plugin; supports typed subrecord edits and removals. |
+| `create_unique_item` | Clone a vanilla item, rename it, optionally enchant it, and place it in a cell, in one call. |
+| `create_shader` | Create an effect shader (EFSH) by cloning a vanilla one and recolouring it, such as a gold skin tint. |
+| `edit_record` | Edit a record in place or add an override to a target plugin. Supports raw subrecord edits, removals, and named fields such as `{"field": "cost", "value": 250}` for magic records and charge. |
+| `copy_subrecords` | Replace subrecords of your record with those of a vanilla record of the same type, to make a custom record behave like a vanilla one. |
+| `drop_conditions` | Remove conditions from your record by index, for example a random-chance condition copied from vanilla. |
+| `remove_records` | Delete your own records and every placed reference to them. Reports other records that still point at them. |
 
-Use `get_cell_contents` or `search_references` to find useful placement locations and coordinates. For low-level record edits, inspect with `get_record` first.
+Use `get_cell_contents`, `find_free_spots`, or `search_references` to find useful placement locations and coordinates. For low-level record edits, inspect with `get_record` first.
+
+## Magic: enchantments, spells, and scrolls
+
+| Tool | What it does |
+|---|---|
+| `create_enchantment` | Create an enchantment (ENCH) from existing magic effects, for weapons, armor, or staffs. |
+| `enchant_item` | Attach an enchantment to a weapon, armor, or jewelry. Sets the charge for weapons; refuses to replace an existing enchantment unless asked. |
+| `create_script_effect` | Create a magic effect driven by a Papyrus script, plus an enchantment that uses it, in one call. Supports armor, weapon, and staff kinds, and touch, aimed, ray, or self delivery for spells and scrolls. |
+| `create_script` | Compile a Papyrus script into the Scripts folder beside a plugin. The script is not attached to any record. |
+| `create_spell` | Create a spell from existing magic effects. Kind is ability, spell, power, or lesser power. |
+| `create_spell_tome` | Create a book that teaches a spell in the plugin when read. |
+| `create_scroll` | Create a scroll that casts its effects once. |
+| `create_spell_set` | Build a spell family from one script in one call: a script effect and spell per variant, a tome per spell, a scroll, and an enchanted staff. Can place the tomes, scroll, and staff in a cell. |
+
+Magic records have rules about delivery, cast type and what each effect supports. The `skyrim-enchantments` skill in [Skills](Skills) covers them.
 
 ## Text, books, conditions, and scripts
 
@@ -92,12 +115,14 @@ Most editing tools operate on a plugin’s own records. Text and book edits writ
 | `list_snapshots` | List snapshots for a plugin. |
 | `restore_snapshot` | Restore a snapshot; the current version is snapshotted first. |
 | `diff_plugin` | Compare the current plugin with a snapshot, including changed subrecords. |
-| `validate_plugin` | Check structural and packaging details such as masters, IDs, references, scripts, objectives, SEQ, and the installed copy. |
+| `validate_plugin` | Check structural and packaging details such as masters, IDs, references, scripts, objectives, SEQ, and the installed copy. Also warns about zero-cost enchantments and old plugin header versions. |
 | `audit_plugin` | Flag fragile quest design patterns, including missing objective targets and questionable script references/comparisons. |
-| `install_plugin` | Copy a plugin, scripts, FaceGen assets, and regenerated SEQ file into the configured Skyrim `Data` folder; supports dry run. |
+| `install_plugin` | Copy a plugin, scripts, FaceGen assets, and regenerated SEQ file into the configured Skyrim `Data` folder; reports each file as new, changed, or unchanged, and supports dry run. |
+| `deploy_plugin` | Validate a plugin, then ship it: a Vortex zip (`mode="package"`) or loose files in `Data` (`mode="install"`). Validation errors stop the deploy. When packaging, it lists loose copies in `Data` that would override the Vortex files; `remove_loose` deletes them. |
 | `package_plugin` | Create a zip containing the plugin, its generated Papyrus scripts, related loose FaceGen files, and a regenerated SEQ file for mod-manager installation. |
+| `item_console_commands` | Generate in-game console commands for a plugin’s items, spells, cells, and NPCs (`additem`, `addspell`, `coc`, and so on). |
 
-`install_plugin` and `package_plugin` gather the plugin’s associated files but serve different needs: direct installation copies them into the game’s `Data` folder, while packaging creates an archive for a mod manager.
+`install_plugin` and `package_plugin` gather the plugin’s associated files but serve different needs: direct installation copies them into the game’s `Data` folder, while packaging creates an archive for a mod manager. `deploy_plugin` runs validation before either.
 
 ## Placeholder
 

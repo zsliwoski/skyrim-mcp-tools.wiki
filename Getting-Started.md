@@ -56,10 +56,12 @@ After adding or changing scripts, use `package_plugin` or `install_plugin` to in
 python -m pytest
 ```
 
-The GitHub Actions workflow runs tests that do not require game files:
+The GitHub Actions workflow runs tests that do not require game files. It is split into three matrix groups (`core`, `spells`, and `authoring`), and each group runs with:
 
 ```powershell
-python -m pytest -m "not game and not compiler"
+python -m pytest <test files for that group> -m "not game and not compiler"
 ```
+
+A group with no matching tests is treated as a pass. New test files must be added to one of the CI groups in `tests.yml` to run in CI.
 
 Tests marked `game` require Skyrim SE data files; tests marked `compiler` also require the Creation Kit compiler. If Skyrim is installed outside the default location, set `SKYRIM_DATA_DIR` and `SKYRIM_CK_DIR` before running the relevant tests.

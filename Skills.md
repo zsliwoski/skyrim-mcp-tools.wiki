@@ -1,6 +1,6 @@
 # Skills
 
-The project includes 15 **skills** in [`.github/skills/`](https://github.com/zsliwoski/skyrim-mcp-tools/tree/main/.github/skills). A skill is a Markdown guide that tells an AI assistant how to use the MCP tools for one kind of Skyrim task. Skills contain no code and do not run anything. They supply the procedure, the rules learned from earlier builds, and the traps to avoid.
+The project includes 16 **skills** in [`.github/skills/`](https://github.com/zsliwoski/skyrim-mcp-tools/tree/main/.github/skills). A skill is a Markdown guide that tells an AI assistant how to use the MCP tools for one kind of Skyrim task. Skills contain no code and do not run anything. They supply the procedure, the rules learned from earlier builds, and the traps to avoid.
 
 ## How skills work
 
@@ -45,6 +45,7 @@ Several skills refer to each other. For example, `skyrim-quest-investigation` li
 | Skill | Use it when | Main tools |
 |---|---|---|
 | `skyrim-record-cloning` | Creating an item from a vanilla record: a unique circlet, a custom book, or a weapon with an enchantment. | `clone_record`, `clone_records`, `edit_record`, `search_forms` |
+| `skyrim-enchantments` | Enchanted weapons, armor, and staffs; constant effects; spells, tomes, and scrolls; and Papyrus-driven effects. | `create_enchantment`, `enchant_item`, `create_script_effect`, `create_spell`, `create_spell_set`, `get_record` |
 | `skyrim-npc-loot-and-flavor` | Giving each NPC of a group a book and a unique item, then dressing the cell with books and items. | `clone_records`, `edit_npc` (`add_inventory`), `get_cell_contents`, `place_item` |
 | `skyrim-book-writing` | Writing a book, note, letter or journal, and choosing its model and length. | `list_book_models`, `read_book`, `edit_book`, `edit_texts` |
 | `skyrim-lore-writing` | Checking any player-facing text: calendar, oaths, currency, distance. | `lint_text`, `list_texts`, `edit_text` |
@@ -88,4 +89,10 @@ When a skill does not match what you want, name it directly, for example "use th
 
 ## Continuous integration
 
-The GitHub workflow in [`.github/workflows/tests.yml`](https://github.com/zsliwoski/skyrim-mcp-tools/blob/main/.github/workflows/tests.yml) runs on pushes and pull requests to a Windows runner with Python 3.13. It runs `python -m pytest -m "not game and not compiler"`. Tests that need a Skyrim install or the Creation Kit are excluded, so CI does not exercise the in-game or compile steps that the skills depend on.
+The GitHub Actions workflow in [`.github/workflows/tests.yml`](https://github.com/zsliwoski/skyrim-mcp-tools/blob/main/.github/workflows/tests.yml) runs on pushes and pull requests to a Windows runner with Python 3.13. It is a matrix of three groups, and each group runs its own test files with `python -m pytest <paths> -m "not game and not compiler"`:
+
+- `core`: unit, book, edit, maintenance, and radiant quest tests.
+- `spells`: enchantment, spell, and spell-set tests.
+- `authoring`: NPC, record, quest, package, enchantment-tool, spell-set-tool, and read tool tests.
+
+Tests that need a Skyrim install or the Creation Kit are excluded, so CI does not exercise the in-game or compile steps that the skills depend on. The groups run with `fail-fast: false`, so one failing group does not hide the results of the others.
