@@ -86,6 +86,9 @@ Use `get_cell_contents`, `find_free_spots`, or `search_references` to find usefu
 | `create_enchantment` | Create an enchantment (ENCH) from existing magic effects, for weapons, armor, or staffs. |
 | `enchant_item` | Attach an enchantment to a weapon, armor, or jewelry. Sets the charge for weapons; refuses to replace an existing enchantment unless asked. |
 | `create_script_effect` | Create a magic effect driven by a Papyrus script, plus an enchantment that uses it, in one call. Supports armor, weapon, and staff kinds, and touch, aimed, ray, or self delivery for spells and scrolls. |
+| `create_script_effects` | Batch version of `create_script_effect` for several script enchantments in one call. Takes one snapshot first; a failing item is reported and does not stop the rest. Each item can set `item` and `replace`. |
+| `create_enchanted_item` | Compile-check a script, clone an item, create the script effect and enchantment, enchant the clone, and optionally place it. Returns the steps taken and a `next` hint pointing to `enchantment_test_plan`. |
+| `enchantment_test_plan` | Build an in-game test checklist for an enchanted item: console commands to add and equip it, each effect with its magnitude and script, ability spells the script uses, whether SKSE is needed, and where the Papyrus log is. |
 | `create_script` | Compile a Papyrus script into the Scripts folder beside a plugin. The script is not attached to any record. |
 | `create_spell` | Create a spell from existing magic effects. Kind is ability, spell, power, or lesser power. |
 | `create_spell_tome` | Create a book that teaches a spell in the plugin when read. |
@@ -104,8 +107,39 @@ Magic records have rules about delivery, cast type and what each effect supports
 | `lint_text` | Check text for real-world terms and other lore mismatches, either for a string or a plugin. |
 | `edit_condition` | Change a condition’s comparison operator or value. |
 | `edit_script` | Read, replace, or patch a generated Papyrus source file, then compile it. |
+| `check_script` | Dry-run compile of Papyrus source. Writes nothing; use it to test a script before `create_enchanted_item` or `create_script`. |
+| `rename_script` | Rename a script in attached VMAD data, the `.pex`, and the `.psc`. Quest fragment scripts (`QF_`, `TIF_`, `PF_`, `SF_`) cannot be renamed. |
+| `detect_skse` | Report the SKSE loader and runtime, installed SKSE plugins, the SKSE script sources, and whether the compiler can see them. Takes no arguments. Check it before writing SKSE Papyrus. |
 
 Most editing tools operate on a plugin’s own records. Text and book edits write inline text; the plugin should not be localized.
+
+## Records, dependencies, and moves
+
+| Tool | What it does |
+|---|---|
+| `list_records` | List the records a plugin defines, filtered by query, signature, or form ID range, with a limit. |
+| `find_dependents` | For records you plan to move or remove, return what refers to them (`referenced_by`), where they are placed, what they refer to (`refers_to`), and which scripts use them. Run before `move_records` or `remove_records`. |
+| `move_records` | Move your records (spells, items, effects) from one plugin to another and keep their form IDs. Pick them by `records` or an editor-ID `query`. The target is created if missing, and both plugins need the same masters. `rename_prefix` and `script_renames` change editor IDs and recompile attached scripts. It snapshots both plugins first. It fails if a moved record depends on something left behind, unless `allow_dangling` is set. Placed references, cells, and dialogue cannot be moved; place moved items again with `place_item`. |
+| `resolve_form` | Map an editor ID to its exact form ID and plugin, given a signature and a load list. |
+
+Run `find_dependents` before moving or removing anything, so references are not left dangling.
+
+## Lore and Papyrus API lookup
+
+These tools need the optional local databases described in [Getting Started](Getting-Started#optional-lore-and-api-databases). They return an error with build instructions if the database is missing.
+
+| Tool | What it does |
+|---|---|
+| `lore_search` | Search the lore database for facts about people, places, factions, history, and books. `source` is `uesp` or `game`. `mode` is `auto` (the default; hybrid when vectors were built, otherwise keyword), `keyword`, `semantic`, or `hybrid`. Results cite the page, section, URL, and licence. |
+| `lore_get` | Return the full text of one lore page, or one section, following redirects. |
+| `lore_status` | Show which lore sources are indexed, with licence, attribution, build date, and size. |
+| `build_lore_db` | Build or refresh one lore source. `game-books` indexes book text from loaded plugins, `uesp-dump` imports a UESP XML export given as `file`, and `vectors` builds embeddings for semantic search. |
+| `api_search` | Search the Papyrus API database for functions, events, properties, actor values, and Creation Kit wiki notes. `source` is `psc`, `actor-values`, or `ckwiki`. `mode` works as in `lore_search`. Members marked `[SKSE]` need the Script Extender. |
+| `api_get` | Exact lookup of a script or member, with its signature and extends chain. Returns `skse: true` where SKSE is needed. |
+| `api_status` | Show which Papyrus API sources are indexed (scripts, actor values, CK wiki), with licence and size. |
+| `build_api_db` | Build or refresh one Papyrus API source. `scripts` indexes the `.psc` sources, `actor-values` indexes ActorValueInfo records, `ckwiki-dump` imports a wiki XML export given as `file`, and `vectors` builds embeddings. |
+
+Lore and API data come from the UESP and the Creation Kit wiki under CC BY-SA licences. The databases are git-ignored.
 
 ## Plugin maintenance and delivery
 
@@ -118,14 +152,8 @@ Most editing tools operate on a plugin’s own records. Text and book edits writ
 | `validate_plugin` | Check structural and packaging details such as masters, IDs, references, scripts, objectives, SEQ, and the installed copy. Also warns about zero-cost enchantments and old plugin header versions. |
 | `audit_plugin` | Flag fragile quest design patterns, including missing objective targets and questionable script references/comparisons. |
 | `install_plugin` | Copy a plugin, scripts, FaceGen assets, and regenerated SEQ file into the configured Skyrim `Data` folder; reports each file as new, changed, or unchanged, and supports dry run. |
-| `deploy_plugin` | Validate a plugin, then ship it: a Vortex zip (`mode="package"`) or loose files in `Data` (`mode="install"`). Validation errors stop the deploy. When packaging, it lists loose copies in `Data` that would override the Vortex files; `remove_loose` deletes them. |
+| `deploy_plugin` | Validate a plugin, then ship it: a Vortex zip (`mode="package"`), loose files in `Data` (`mode="install"`), or both (`mode="both"`). Validation errors stop the deploy. When packaging, it lists loose copies in `Data` that would override the Vortex files; `remove_loose` deletes them. |
 | `package_plugin` | Create a zip containing the plugin, its generated Papyrus scripts, related loose FaceGen files, and a regenerated SEQ file for mod-manager installation. |
 | `item_console_commands` | Generate in-game console commands for a plugin’s items, spells, cells, and NPCs (`additem`, `addspell`, `coc`, and so on). |
 
 `install_plugin` and `package_plugin` gather the plugin’s associated files but serve different needs: direct installation copies them into the game’s `Data` folder, while packaging creates an archive for a mod manager. `deploy_plugin` runs validation before either.
-
-## Placeholder
-
-| Tool | Status |
-|---|---|
-| `get_weather` | Returns fixed placeholder weather text; it does not query Skyrim or current weather. |

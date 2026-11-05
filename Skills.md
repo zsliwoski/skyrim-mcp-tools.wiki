@@ -1,6 +1,6 @@
 # Skills
 
-The project includes 16 **skills** in [`.github/skills/`](https://github.com/zsliwoski/skyrim-mcp-tools/tree/main/.github/skills). A skill is a Markdown guide that tells an AI assistant how to use the MCP tools for one kind of Skyrim task. Skills contain no code and do not run anything. They supply the procedure, the rules learned from earlier builds, and the traps to avoid.
+The project includes 20 **skills** in [`.github/skills/`](https://github.com/zsliwoski/skyrim-mcp-tools/tree/main/.github/skills). A skill is a Markdown guide that tells an AI assistant how to use the MCP tools for one kind of Skyrim task. Skills contain no code and do not run anything. They supply the procedure, the rules learned from earlier builds, and the traps to avoid.
 
 ## How skills work
 
@@ -22,6 +22,7 @@ Several skills refer to each other. For example, `skyrim-quest-investigation` li
 | `skyrim-quest-structure` | Explaining a quest's stages, objectives, aliases, scenes and dialogue topics. | `search_quests`, `get_quest_structure`, `get_quest` |
 | `skyrim-papyrus-structure` | Interpreting a compiled script: its kind, properties, events and cross-script calls. | `get_script` |
 | `skyrim-quest-investigation` | Writing an end-to-end summary of a quest, including its scripts and related quests. Builds on the two skills above. | `search_quests`, `get_quest_structure`, `get_script`, `get_npc_dialogue` |
+| `skyrim-lore-research` | Before writing books, dialogue, or quest text that depends on Elder Scrolls facts such as people, places, factions, history, or religion. | `lore_search`, `lore_get`, `build_lore_db` |
 
 ### Authoring quests
 
@@ -45,6 +46,7 @@ Several skills refer to each other. For example, `skyrim-quest-investigation` li
 | Skill | Use it when | Main tools |
 |---|---|---|
 | `skyrim-record-cloning` | Creating an item from a vanilla record: a unique circlet, a custom book, or a weapon with an enchantment. | `clone_record`, `clone_records`, `edit_record`, `search_forms` |
+| `skyrim-item-placement` | Putting items into a vanilla cell, such as a shop, house, or shelf: finding free spots, placing one or several items, and checking what is already there. | `place_item`, `place_items`, `find_free_spots`, `get_cell_contents` |
 | `skyrim-enchantments` | Enchanted weapons, armor, and staffs; constant effects; spells, tomes, and scrolls; and Papyrus-driven effects. | `create_enchantment`, `enchant_item`, `create_script_effect`, `create_spell`, `create_spell_set`, `get_record` |
 | `skyrim-npc-loot-and-flavor` | Giving each NPC of a group a book and a unique item, then dressing the cell with books and items. | `clone_records`, `edit_npc` (`add_inventory`), `get_cell_contents`, `place_item` |
 | `skyrim-book-writing` | Writing a book, note, letter or journal, and choosing its model and length. | `list_book_models`, `read_book`, `edit_book`, `edit_texts` |
@@ -55,6 +57,13 @@ Several skills refer to each other. For example, `skyrim-quest-investigation` li
 | Skill | Use it when | Main tools |
 |---|---|---|
 | `skyrim-script-patterns` | Writing or fixing Papyrus for quests: comparing references, `OnContainerChanged`, `ForceRefTo` aliases and property names. | `edit_script`, `audit_plugin` |
+| `skyrim-skse-scripting` | Before writing any new Papyrus, and when judging what the engine can do: checks whether the Skyrim Script Extender (SKSE) is present and whether its hooks are worth asking the user about. | `detect_skse`, `api_search`, `api_get`, `check_script` |
+
+### Refactoring plugins
+
+| Skill | Use it when | Main tools |
+|---|---|---|
+| `skyrim-plugin-refactoring` | Splitting a plugin into two, merging one into another, renaming scripts, or finding what depends on records before removing them. | `list_records`, `find_dependents`, `move_records`, `rename_script` |
 
 ## Key rules shared across skills
 
